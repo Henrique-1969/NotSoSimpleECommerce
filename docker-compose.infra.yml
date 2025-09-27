@@ -2,9 +2,8 @@ networks:
   nsse-network:
     driver: bridge
     name: nsse-network
-
+    external: true  # Usa a rede existente em vez de criar uma nova
 services:
-
   nsse.terraform-init.internal:
     container_name: nsse.terraform-init.internal
     depends_on:
@@ -16,7 +15,6 @@ services:
       - nsse-network
     volumes:
       - ${TERRAFORM_HOST_PATH}:${TERRAFORM_CONTAINER_PATH}
-
   nsse.terraform-apply.internal:
     container_name: nsse.terraform-apply.internal
     depends_on:
@@ -35,6 +33,11 @@ services:
     ports:
       - 4566:4566
       - 4510-4559:4510-4559
+    environment:
+      - AWS_ACCESS_KEY_ID=mock_access_key
+      - AWS_SECRET_ACCESS_KEY=mock_secret_key
+      - AWS_DEFAULT_REGION=us-east-1  
+      - DEBUG=1
     networks:
       - nsse-network
 

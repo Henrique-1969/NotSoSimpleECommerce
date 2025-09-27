@@ -24,11 +24,19 @@ services:
       context: .
       dockerfile: src/services/NotSoSimpleEcommerce.Main/Dockerfile
     env_file:
-      - ./.env
+      - ./.env 
+    environment:
+      - AWS_ACCESS_KEY_ID=mock_access_key
+      - AWS_SECRET_ACCESS_KEY=mock_secret_key
+      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_ENDPOINT_URL=http://nsse.localstack.internal:4566
     volumes:
       - ${CERTIFICATES_HOST_PATH}:${CERTIFICATES_CONTAINER_PATH}
-      - ${AWS_CREDENTIALS_HOST_PATH}:${AWS_CREDENTIALS_CONTAINER_PATH}
+      - ${AWS_CREDENTIALS_HOST_PATH}:${AWS_CREDENTIALS_CONTAINER_PATH}:ro # readonly
       - ${MONGO_CERTIFICATE_HOST_PATH}:${MONGO_CERTIFICATE_CONTAINER_PATH}
+    depends_on:
+      - nsse.localstack.internal
+      - nsse.terraform-apply.internal  # Adicione esta dependência
     networks:
       - nsse-network
 
@@ -41,10 +49,18 @@ services:
      context: .
      dockerfile: src/services/NotSoSimpleEcommerce.Order/Dockerfile
    env_file:
-     - ./.env
+     - ./.env 
+   environment:
+    - AWS_ACCESS_KEY_ID=mock_access_key
+    - AWS_SECRET_ACCESS_KEY=mock_secret_key
+    - AWS_DEFAULT_REGION=us-east-1
+    - AWS_ENDPOINT_URL=http://nsse.localstack.internal:4566
    volumes:
      - ${CERTIFICATES_HOST_PATH}:${CERTIFICATES_CONTAINER_PATH}
-     - ${AWS_CREDENTIALS_HOST_PATH}:${AWS_CREDENTIALS_CONTAINER_PATH}
+     - ${AWS_CREDENTIALS_HOST_PATH}:${AWS_CREDENTIALS_CONTAINER_PATH}:ro # 
+   depends_on:
+      - nsse.localstack.internal
+      - nsse.terraform-apply.internal  # Adicione esta dependência
    networks:
      - nsse-network
 
@@ -58,9 +74,17 @@ services:
      dockerfile: src/services/NotSoSimpleEcommerce.IdentityServer/Dockerfile
    env_file:
      - ./.env
+   environment:
+      - AWS_ACCESS_KEY_ID=mock_access_key
+      - AWS_SECRET_ACCESS_KEY=mock_secret_key
+      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_ENDPOINT_URL=http://nsse.localstack.internal:4566
    volumes:
      - ${CERTIFICATES_HOST_PATH}:${CERTIFICATES_CONTAINER_PATH}
-     - ${AWS_CREDENTIALS_HOST_PATH}:${AWS_CREDENTIALS_CONTAINER_PATH}
+     - ${AWS_CREDENTIALS_HOST_PATH}:${AWS_CREDENTIALS_CONTAINER_PATH}:ro # readonly
+   depends_on:
+      - nsse.localstack.internal
+      - nsse.terraform-apply.internal  # Adicione esta dependência
    networks:
      - nsse-network
 
@@ -74,8 +98,16 @@ services:
      dockerfile: src/services/NotSoSimpleEcommerce.HealthChecker/Dockerfile
    env_file:
      - ./.env
+   environment:
+      - AWS_ACCESS_KEY_ID=mock_access_key
+      - AWS_SECRET_ACCESS_KEY=mock_secret_key
+      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_ENDPOINT_URL=http://nsse.localstack.internal:4566
    volumes:
      - ${CERTIFICATES_HOST_PATH}:${CERTIFICATES_CONTAINER_PATH}
-     - ${AWS_CREDENTIALS_HOST_PATH}:${AWS_CREDENTIALS_CONTAINER_PATH}
+     - ${AWS_CREDENTIALS_HOST_PATH}:${AWS_CREDENTIALS_CONTAINER_PATH}:ro # readonly
+   depends_on:
+      - nsse.localstack.internal
+      - nsse.terraform-apply.internal  # Adicione esta dependência
    networks:
      - nsse-network

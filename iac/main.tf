@@ -8,7 +8,7 @@ provider "aws" {
   skip_requesting_account_id  = true
 
   endpoints {
-    sqs             = "http://nsse.localstack.internal:4566"
+    sqs             = "http://nsse.localstack.internal:4566" 
   }
 }
 

@@ -2,23 +2,22 @@
 password="DevOpsNaNuvem0!"
 days=365
 keySize=4096
-
-function generateCACertificate(){
+function generateCACertifate(){
 
     if [ ! -f "../certificates/root-ca.key" ]; then
-       echo "Generating root-ca.key..."
-       openssl genrsa \
-        -des3 \
-        -passout pass:$password \
-        -out ../certificates/root-ca.key \
-        $keySize
-    else
-        echo "root-ca.key already exists"
+        echo "Generating root-ca.key..."
+        openssl genrsa \
+            -des3 \
+            -passout pass:$password \
+            -out ../certificates/root-ca.key \
+            $keySize
+    else    
+        echo "root-ca.key already exists."
     fi
-
-    if [ -f "../certificates/root-ca.key" ] && 
+    
+    if [ -f "../certificates/root-ca.key" ] &&
        [ ! -f "../certificates/root-ca.crt" ]; then
-       echo "Generating root-ca.crt..."
+        echo "Generating root-ca.crt..."
         openssl req \
             -x509 \
             -new \
@@ -29,32 +28,30 @@ function generateCACertificate(){
             -out ../certificates/root-ca.crt \
             -subj /CN=devopsnanuvem.internal
     else
-        echo "root-ca.crt already exists"
+        echo "root-ca.crt already exists."    
     fi
 }
 
 function generateCertificateSigningRequest(){
-
-    if [ ! -f "../certificates/signing-request.key" ] && 
+    if [ ! -f "../certificates/signing-request.key" ] &&
        [ ! -f "../certificates/signing-request.csr" ]; then
-        echo "Generating signing-request.key and signing-request.csr..."
+        echo "Generating signing-request.key and signing-request.csr."
         openssl req \
             -new \
             -noenc \
             -newkey rsa:$keySize \
             -keyout ../certificates/signing-request.key \
             -out ../certificates/signing-request.csr \
-            -subj /CN=devopsnanuvem.internal 
-    else
-        echo "signing-request.key and signing-request.csr already exists"
+            -subj /CN=devopsnanuvem.internal
+    else    
+        echo "signing-request.key and signing-request.csr already exists."
     fi
 }
 
 function generateNginxCertificate(){
-
-    if [ -f "../certificates/signing-request.csr" ] && 
-       [ -f "../certificates/root-ca.crt" ] && 
-       [ -f "../certificates/config.ext" ] && 
+    if [ -f "../certificates/signing-request.csr" ] &&
+       [ -f "../certificates/root-ca.crt" ] &&
+       [ -f "../certificates/config.ext" ] &&
        [ ! -f "../certificates/nginx-certificate.crt" ]; then
         echo "Generating nginx-certificate.crt..."
         openssl x509 \
@@ -69,28 +66,28 @@ function generateNginxCertificate(){
             -out ../certificates/nginx-certificate.crt \
             -extfile ../certificates/config.ext
     else
-        echo "nginx-certificate.crt already exists"
+        echo "nginx-certificate.crt already exists."
     fi
 }
 
 function generateKestrelCertificate(){
-
     if [ -f "../certificates/signing-request.key" ] &&
        [ -f "../certificates/nginx-certificate.crt" ] &&
        [ ! -f "../certificates/kestrel-certificate.pfx" ]; then
+
         echo "Generating kestrel-certificate.pfx..."
         openssl pkcs12 \
             -inkey ../certificates/signing-request.key \
             -in ../certificates/nginx-certificate.crt \
             -export \
             -out ../certificates/kestrel-certificate.pfx \
-            -passout pass:$password
+            -passout pass:$password 
     else
-        echo "kestrel-certificate.pfx already exists"
+         echo "Generating kestrel-certificate.pfx already exists."
     fi
 }
-
-generateCACertificate
+    
+generateCACertifate
 generateCertificateSigningRequest
 generateNginxCertificate
 generateKestrelCertificate
